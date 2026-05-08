@@ -1,0 +1,280 @@
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg0: #080c10;
+      --bg1: #0d1117;
+      --bg2: #161b22;
+      --bg3: #21262d;
+      --bg4: #30363d;
+      --text0: #e6edf3;
+      --text1: #8b949e;
+      --text2: #6e7681;
+      --green: #3fb950;
+      --green-dim: #1a4429;
+      --red: #f85149;
+      --red-dim: #4a1a1a;
+      --gold: #d4a017;
+      --gold-dim: #2d2200;
+      --blue: #58a6ff;
+      --blue-dim: #0d2045;
+      --purple: #bc8cff;
+      --border: #30363d;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-display: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg0);
+      color: var(--text0);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Scanline subtle overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+      );
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-left { display: flex; align-items: center; gap: 16px; }
+    .logo {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text0);
+    }
+    .logo span { color: var(--gold); }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    .status-dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .status-label { font-size: 11px; color: var(--text1); letter-spacing: 1px; text-transform: uppercase; }
+    .header-time { font-size: 12px; color: var(--text2); }
+
+    /* ── Balance bar ── */
+    .balance-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .balance-card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+    }
+    .balance-card-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+    .balance-card-value { font-size: 20px; font-weight: 700; color: var(--text0); }
+    .balance-card-value.positive { color: var(--green); }
+    .balance-card-value.negative { color: var(--red); }
+
+    /* ── Grid principale ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    /* ── Price card ── */
+    .price-card {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .price-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      transition: opacity 0.3s;
+    }
+    .price-card.xau::before { background: linear-gradient(90deg, var(--gold), transparent); }
+    .price-card.xag::before { background: linear-gradient(90deg, #aaa, transparent); }
+    .price-card.eur::before { background: linear-gradient(90deg, var(--blue), transparent); }
+    .price-card.btc::before { background: linear-gradient(90deg, var(--purple), transparent); }
+    .price-card-pair { font-family: var(--font-display); font-size: 13px; font-weight: 600; color: var(--text1); margin-bottom: 4px; letter-spacing: 1px; }
+    .price-card-price { font-size: 22px; font-weight: 700; color: var(--text0); font-family: var(--font-mono); }
+    .price-card-ema { font-size: 10px; color: var(--text2); margin-top: 8px; }
+    .price-card-ema span { margin-right: 10px; }
+    .ema-fast { color: #58a6ff; }
+    .ema-slow { color: #bc8cff; }
+    .price-flash { animation: flashGreen 0.4s ease; }
+    .price-flash-red { animation: flashRed 0.4s ease; }
+    @keyframes flashGreen { 0%{background:rgba(63,185,80,0.15)} 100%{background:transparent} }
+    @keyframes flashRed { 0%{background:rgba(248,81,73,0.15)} 100%{background:transparent} }
+
+    /* ── Sezione operazioni ── */
+    .section {
+      background: var(--bg1);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text0);
+      letter-spacing: 0.5px;
+    }
+    .section-count {
+      background: var(--bg3);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      color: var(--text1);
+    }
+
+    /* ── Tabella ── */
+    table { width: 100%; border-collapse: collapse; }
+    thead th {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text2);
+      padding: 10px 18px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+    tbody tr {
+      border-bottom: 1px solid rgba(48,54,61,0.5);
+      transition: background 0.15s;
+    }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody tr:last-child { border-bottom: none; }
+    td {
+      padding: 12px 18px;
+      font-size: 12px;
+      color: var(--text0);
+      vertical-align: middle;
+    }
+
+    /* ── Badge ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .badge-buy { background: var(--green-dim); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+    .badge-sell { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+    .badge-open { background: rgba(88,166,255,0.1); color: var(--blue); border: 1px solid rgba(88,166,255,0.2); }
+    .badge-closed { background: var(--bg3); color: var(--text1); border: 1px solid var(--border); }
+
+    /* ── P&L ── */
+    .pnl-positive { color: var(--green); }
+    .pnl-negative { color: var(--red); }
+    .pnl-zero { color: var(--text1); }
+
+    /* ── Pair pill ── */
+    .pair-pill {
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .pair-XAU { color: var(--gold); background: var(--gold-dim); }
+    .pair-XAG { color: #c0c0c0; background: #1a1a1a; }
+    .pair-EUR { color: var(--blue); background: var(--blue-dim); }
+    .pair-BTC { color: var(--purple); background: rgba(188,140,255,0.08); }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--text2);
+      font-size: 13px;
+    }
+    .empty-icon { font-size: 28px; margin-bottom: 8px; opacity: 0.4; }
+
+    /* ── Loading ── */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      gap: 12px;
+      color: var(--text2);
+      font-size: 13px;
+    }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Mini bar P&L ── */
+    .pnl-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pnl-indicator {
+      width: 4px; height: 14px;
+      border-radius: 2px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr 1fr; }
+      .balance-bar { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .balance-bar { grid-template-columns: 1fr 1fr; }
+    }
